@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// ============================================================================
+//  Firestore-Regeln – wer darf was in der Datenbank?
+//  In der Firebase-Konsole: Firestore Database → Regeln → alles ersetzen → Veröffentlichen
+//
+//  Grundsatz: Jede angemeldete Person darf NUR ihre eigenen Daten lesen und schreiben.
+//    users/<uid>                 → das eigene Profil
+//    users/<uid>/<beliebig>/...  → alles, was deine Seiten für diese Person speichern
+//  Alles andere ist gesperrt. Wenn du später gemeinsame Daten brauchst
+//  (z. B. eine Liste, die alle sehen), ergänze unten einen eigenen Block.
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function angemeldet() { return request.auth != null; }
+    function ich(uid) { return angemeldet() && request.auth.uid == uid; }
+
+    // Eigenes Profil
+    match /users/{uid} {
+      allow read, write: if ich(uid);
+
+      // Alle Unter-Sammlungen der eigenen Person (z. B. users/<uid>/eintraege)
+      match /{rest=**} {
+        allow read, write: if ich(uid);
+      }
+    }
+
+    // Beispiel für später – gemeinsame Daten für alle Angemeldeten:
+    // match /gemeinsam/{doc} {
+    //   allow read: if angemeldet();
+    //   allow write: if angemeldet();
+    // }
+  }
+}

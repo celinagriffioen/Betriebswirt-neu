@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Start</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/firebase-config.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+    <script src="js/app.js" defer></script>
+    <script src="js/layout.js" defer></script>
+</head>
+<body data-seite="start" data-titel="Start">
+    <main id="inhalt">
+        <section class="begruessung">
+            <div>
+                <p class="datum" id="datum"></p>
+                <h2 id="hallo">Hallo!</h2>
+                <p class="gedimmt">Schön, dass du da bist. Hier entsteht dein Dashboard.</p>
+            </div>
+            <div class="uhr" id="uhr">--:--</div>
+        </section>
+
+        <!-- Raster für deine Kacheln: einfach weitere <article class="karte"> hinzufügen -->
+        <section class="raster">
+            <article class="karte leer">
+                <div class="karte-icon" data-icon="plus"></div>
+                <h3>Dein erstes Modul</h3>
+                <p>Hier ist Platz für deine erste eigene Kachel – zum Beispiel Termine, Notizen oder eine Einkaufsliste.</p>
+            </article>
+            <article class="karte">
+                <div class="karte-icon" data-icon="code"></div>
+                <h3>Neue Seite anlegen</h3>
+                <p><code>seiten/vorlage.html</code> kopieren, umbenennen und in <code>js/navigation.js</code> eintragen – fertig, die Seite erscheint links im Menü.</p>
+            </article>
+            <article class="karte">
+                <div class="karte-icon" data-icon="datenbank"></div>
+                <h3>Daten speichern</h3>
+                <p>Die Vorlage zeigt, wie du Einträge in Firestore speicherst und live anzeigst – nur für dich sichtbar.</p>
+                <a class="knopf" id="zur-vorlage" href="seiten/vorlage.html">Zur Vorlage</a>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        // Seite schützen und starten – App.start läuft erst, wenn jemand angemeldet ist
+        addEventListener('DOMContentLoaded', () => App.start((nutzer, profil) => {
+            document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = Layout.icon(el.dataset.icon));
+            const h = new Date().getHours(), gruss = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
+            document.getElementById('hallo').textContent = gruss + (profil.vorname ? ', ' + profil.vorname : '') + '!';
+            const tick = () => {
+                const d = new Date();
+                document.getElementById('uhr').textContent = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+                document.getElementById('datum').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            };
+            tick(); setInterval(tick, 10000);
+        }));
+    </script>
+</body>
+</html>

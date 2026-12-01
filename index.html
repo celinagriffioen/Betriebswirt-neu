@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Anmelden</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+    <script src="js/app.js" defer></script>
+    <script src="js/login.js" defer></script>
+</head>
+<body class="login-seite">
+    <main class="login-karte">
+        <div class="login-kopf">
+            <div class="logo gross" id="login-logo">D</div>
+            <h1 id="login-name">Mein Dashboard</h1>
+            <p id="login-unter">Melde dich an, um weiterzumachen.</p>
+        </div>
+
+        <div class="hinweis" id="nicht-eingerichtet" hidden>
+            <b>Firebase ist noch nicht eingerichtet.</b>
+            Trage deine Zugangsdaten in <code>js/firebase-config.js</code> ein – die Anleitung steht in der <code>README.md</code>.
+        </div>
+
+        <div class="reiter" role="tablist">
+            <button type="button" class="aktiv" data-reiter="anmelden" role="tab">Anmelden</button>
+            <button type="button" data-reiter="registrieren" role="tab">Registrieren</button>
+        </div>
+
+        <!-- Anmelden -->
+        <form id="form-anmelden" class="formular" novalidate>
+            <label>E-Mail<input type="email" id="a-mail" autocomplete="email" required></label>
+            <label>Passwort
+                <span class="passwort-feld"><input type="password" id="a-pw" autocomplete="current-password" required><button type="button" class="zeigen" aria-label="Passwort anzeigen">anzeigen</button></span>
+            </label>
+            <div class="zeile">
+                <label class="haken"><input type="checkbox" id="a-merken" checked> Angemeldet bleiben</label>
+                <button type="button" class="link" id="vergessen">Passwort vergessen?</button>
+            </div>
+            <p class="fehler-text" id="a-fehler" role="alert"></p>
+            <button type="submit" class="knopf primaer breit">Anmelden</button>
+        </form>
+
+        <!-- Registrieren -->
+        <form id="form-registrieren" class="formular" novalidate hidden>
+            <div class="zwei">
+                <label>Vorname<input type="text" id="r-vor" autocomplete="given-name" required></label>
+                <label>Nachname<input type="text" id="r-nach" autocomplete="family-name"></label>
+            </div>
+            <label>E-Mail<input type="email" id="r-mail" autocomplete="email" required></label>
+            <label>Passwort
+                <span class="passwort-feld"><input type="password" id="r-pw" autocomplete="new-password" minlength="6" required><button type="button" class="zeigen" aria-label="Passwort anzeigen">anzeigen</button></span>
+                <small class="hilfe">Mindestens 6 Zeichen.</small>
+            </label>
+            <p class="fehler-text" id="r-fehler" role="alert"></p>
+            <button type="submit" class="knopf primaer breit">Konto erstellen</button>
+        </form>
+
+        <!-- Passwort vergessen -->
+        <form id="form-vergessen" class="formular" novalidate hidden>
+            <p class="erklaerung">Gib deine E-Mail ein. Du bekommst einen Link, mit dem du ein neues Passwort festlegst.</p>
+            <label>E-Mail<input type="email" id="v-mail" autocomplete="email" required></label>
+            <p class="fehler-text" id="v-fehler" role="alert"></p>
+            <button type="submit" class="knopf primaer breit">Link senden</button>
+            <button type="button" class="link mittig" id="zurueck">Zurück zur Anmeldung</button>
+        </form>
+    </main>
+</body>
+</html>

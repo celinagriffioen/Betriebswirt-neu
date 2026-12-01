@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Vorlage</title>
+    <!-- Seiten im Ordner seiten/ verweisen mit ../ auf die gemeinsamen Dateien -->
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/navigation.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+    <script src="../js/app.js" defer></script>
+    <script src="../js/layout.js" defer></script>
+</head>
+<!--
+    VORLAGE FÜR EINE NEUE SEITE
+    1. Diese Datei kopieren, z. B. nach seiten/notizen.html
+    2. data-seite und data-titel unten anpassen
+    3. In js/navigation.js einen Eintrag mit derselben id ergänzen
+    4. Den Inhalt in <main> und das Skript unten nach Belieben ersetzen
+-->
+<body data-seite="vorlage" data-titel="Vorlage">
+    <main id="inhalt">
+        <section class="karte">
+            <h2>Beispiel: Einträge speichern</h2>
+            <p class="gedimmt">Diese Liste wird in Firestore unter <code>users/&lt;deine-uid&gt;/eintraege</code> gespeichert. Nur du kannst sie sehen, und sie ist auf allen Geräten gleich.</p>
+            <form id="neu" class="eingabe-zeile">
+                <input type="text" id="text" placeholder="Neuer Eintrag …" maxlength="200" autocomplete="off">
+                <button class="knopf primaer" type="submit">Hinzufügen</button>
+            </form>
+            <ul class="liste" id="liste"><li class="gedimmt">Lädt …</li></ul>
+        </section>
+    </main>
+
+    <script>
+        addEventListener('DOMContentLoaded', () => App.start(nutzer => {
+            // Sammlung nur für diesen Nutzer – die Firestore-Regeln erlauben genau das
+            const eintraege = db.collection('users').doc(nutzer.uid).collection('eintraege');
+            const liste = document.getElementById('liste');
+
+            // Live anzeigen: ändert sich etwas (auch auf einem anderen Gerät), wird die Liste sofort neu gezeichnet
+            eintraege.orderBy('erstelltAm', 'desc').onSnapshot(snap => {
+                liste.innerHTML = snap.empty ? '<li class="gedimmt">Noch nichts da – leg oben den ersten Eintrag an.</li>'
+                    : snap.docs.map(d => `<li><span>${App.esc(d.data().text)}</span><button class="knopf-icon klein" data-weg="${d.id}" title="Löschen" aria-label="Löschen">✕</button></li>`).join('');
+            }, e => { liste.innerHTML = `<li class="fehler-text">${App.esc(App.fehlertext(e))}</li>`; });
+
+            // Hinzufügen
+            document.getElementById('neu').onsubmit = async e => {
+                e.preventDefault(); const feld = document.getElementById('text'), text = feld.value.trim(); if (!text) return;
+                feld.value = '';
+                try { await eintraege.add({ text, erstelltAm: firebase.firestore.FieldValue.serverTimestamp() }); }
+                catch (x) { App.meldung(App.fehlertext(x), true); }
+            };
+
+            // Löschen
+            liste.onclick = async e => {
+                const b = e.target.closest('[data-weg]'); if (!b) return;
+                try { await eintraege.doc(b.dataset.weg).delete(); App.meldung('Gelöscht.'); }
+                catch (x) { App.meldung(App.fehlertext(x), true); }
+            };
+        }));
+    </script>
+</body>
+</html>

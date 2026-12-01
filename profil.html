@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Profil</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/firebase-config.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+    <script src="js/app.js" defer></script>
+    <script src="js/layout.js" defer></script>
+</head>
+<body data-seite="profil" data-titel="Profil">
+    <main id="inhalt">
+        <section class="raster zwei-spalten">
+            <form class="karte formular" id="profil">
+                <h2>Deine Angaben</h2>
+                <div class="zwei">
+                    <label>Vorname<input type="text" id="vor" autocomplete="given-name"></label>
+                    <label>Nachname<input type="text" id="nach" autocomplete="family-name"></label>
+                </div>
+                <label>E-Mail<input type="email" id="mail" disabled></label>
+                <button class="knopf primaer" type="submit">Speichern</button>
+            </form>
+            <div class="karte formular">
+                <h2>Sicherheit</h2>
+                <p class="gedimmt">Du bekommst eine E-Mail mit einem Link, über den du ein neues Passwort festlegst.</p>
+                <button class="knopf" type="button" id="pw">Passwort ändern</button>
+                <hr>
+                <button class="knopf gefahr" type="button" id="raus">Abmelden</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        addEventListener('DOMContentLoaded', () => App.start((nutzer, profil) => {
+            const $ = id => document.getElementById(id);
+            $('vor').value = profil.vorname || ''; $('nach').value = profil.nachname || ''; $('mail').value = nutzer.email;
+            $('profil').onsubmit = async e => {
+                e.preventDefault();
+                try {
+                    await db.collection('users').doc(nutzer.uid).set({ vorname: $('vor').value.trim(), nachname: $('nach').value.trim(), email: nutzer.email }, { merge: true });
+                    App.meldung('Gespeichert.'); setTimeout(() => location.reload(), 700);
+                } catch (x) { App.meldung(App.fehlertext(x), true); }
+            };
+            $('pw').onclick = async () => {
+                try { auth.languageCode = 'de'; await auth.sendPasswordResetEmail(nutzer.email); App.meldung('Link ist unterwegs an ' + nutzer.email + '.'); }
+                catch (x) { App.meldung(App.fehlertext(x), true); }
+            };
+            $('raus').onclick = () => App.abmelden();
+        }));
+    </script>
+</body>
+</html>
